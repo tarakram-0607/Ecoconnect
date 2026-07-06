@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | Admin Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .admin-wrapper {
+            background: linear-gradient(135deg, #1A202C 0%, #2D3748 100%);
+        }
+        .admin-card {
+            border-top: 4px solid var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-wrapper admin-wrapper">
+        <div class="auth-card admin-card fade-in">
+            <i class="fa-solid fa-shield-halved auth-logo" style="color: var(--primary-color);"></i>
+            <h1>Admin Portal</h1>
+            <p>EcoConnect Management System</p>
+
+            <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                <div class="form-group" style="text-align: left;">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter 'admin'" required>
+                </div>
+                <div class="form-group" style="text-align: left;">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter 'admin123'" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block mb-3">Login to Dashboard</button>
+                
+                <p class="text-secondary" style="font-size: 0.9rem;">
+                    <a href="index.html" class="text-primary"><i class="fa-solid fa-arrow-left"></i> Back to User Portal</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            
+            if(user === 'admin' && pass === 'admin123') {
+                localStorage.setItem('ecoAdmin', 'true');
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                alert('Invalid credentials. Use admin / admin123');
+            }
+        }
+        
+        // Auto redirect if already logged in as admin
+        if(localStorage.getItem('ecoAdmin') === 'true') {
+            window.location.href = 'admin-dashboard.html';
+        }
+    </script>
+</body>
+</html>

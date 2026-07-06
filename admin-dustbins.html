@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect Admin | Manage Dustbins</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <h1 class="page-title">Manage Dustbins</h1>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Dustbin Status Monitor</h2>
+                    </div>
+                    
+                    <div class="grid-3" id="adminDustbinsGrid">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        function loadAdminDustbins() {
+            const grid = document.getElementById('adminDustbinsGrid');
+            const dustbins = JSON.parse(localStorage.getItem('ecoDustbins') || '[]');
+            
+            grid.innerHTML = '';
+            dustbins.forEach(d => {
+                let color = 'green';
+                let iconClass = 'fa-check-circle';
+                let badgeClass = 'badge-green';
+                
+                if(d.fillLevel >= 80 && d.fillLevel < 95) {
+                    color = 'orange';
+                    iconClass = 'fa-exclamation-circle';
+                    badgeClass = 'badge-yellow';
+                }
+                else if(d.fillLevel >= 95) {
+                    color = 'red';
+                    iconClass = 'fa-times-circle';
+                    badgeClass = 'badge';
+                }
+
+                grid.innerHTML += `
+                    <div class="card" style="border-top: 4px solid ${color};">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                            <h3 style="margin: 0;">Bin #${d.id}</h3>
+                            <span class="badge ${badgeClass}">${d.status}</span>
+                        </div>
+                        <p class="text-secondary mb-2"><i class="fa-solid fa-layer-group"></i> Type: ${d.type}</p>
+                        <p class="text-secondary mb-3"><i class="fa-solid fa-location-dot"></i> Lat: ${d.lat.toFixed(3)}, Lng: ${d.lng.toFixed(3)}</p>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:5px;">
+                                <span>Fill Level</span>
+                                <strong>${d.fillLevel}%</strong>
+                            </div>
+                            <div style="width: 100%; height: 10px; background: var(--border-color); border-radius: 5px; overflow: hidden;">
+                                <div style="height: 100%; width: ${d.fillLevel}%; background: ${color};"></div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-outline btn-block" onclick="emptyDustbin(${d.id})">
+                            <i class="fa-solid fa-truck"></i> Empty Bin
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function emptyDustbin(id) {
+            let dustbins = JSON.parse(localStorage.getItem('ecoDustbins') || '[]');
+            dustbins = dustbins.map(d => {
+                if(d.id === id) {
+                    d.fillLevel = 0;
+                    d.status = 'Normal';
+                }
+                return d;
+            });
+            localStorage.setItem('ecoDustbins', JSON.stringify(dustbins));
+            loadAdminDustbins();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAdminDustbins);
+    </script>
+</body>
+</html>

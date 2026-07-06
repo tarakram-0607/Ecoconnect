@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect Admin | Manage Reports</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <h1 class="page-title">Manage User Reports</h1>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">All Reports</h2>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--border-color);">
+                                    <th style="padding: 12px; color: var(--text-secondary);">ID</th>
+                                    <th style="padding: 12px; color: var(--text-secondary);">Date</th>
+                                    <th style="padding: 12px; color: var(--text-secondary);">Location</th>
+                                    <th style="padding: 12px; color: var(--text-secondary);">Status</th>
+                                    <th style="padding: 12px; color: var(--text-secondary);">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminReportsTable">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        function loadAdminReports() {
+            const table = document.getElementById('adminReportsTable');
+            const reports = JSON.parse(localStorage.getItem('ecoReports') || '[]');
+            
+            table.innerHTML = '';
+            if(reports.length === 0) {
+                table.innerHTML = '<tr><td colspan="5" class="text-center" style="padding: 20px;">No reports found.</td></tr>';
+            } else {
+                reports.reverse().forEach(r => {
+                    let badge = '<span class="badge badge-yellow">Pending</span>';
+                    let actionBtn = `<button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;" onclick="resolveReport(${r.id})">Mark Resolved</button>`;
+                    
+                    if(r.status === 'Resolved') {
+                        badge = '<span class="badge badge-green">Resolved</span>';
+                        actionBtn = '<button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;" disabled>Resolved</button>';
+                    }
+
+                    table.innerHTML += `
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px;">#${r.id}</td>
+                            <td style="padding: 12px;">${r.date}</td>
+                            <td style="padding: 12px; font-weight: 500;">${r.location}</td>
+                            <td style="padding: 12px;">${badge}</td>
+                            <td style="padding: 12px;">${actionBtn}</td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function resolveReport(id) {
+            let reports = JSON.parse(localStorage.getItem('ecoReports') || '[]');
+            reports = reports.map(r => {
+                if(r.id === id) {
+                    r.status = 'Resolved';
+                }
+                return r;
+            });
+            localStorage.setItem('ecoReports', JSON.stringify(reports));
+            loadAdminReports();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAdminReports);
+    </script>
+</body>
+</html>

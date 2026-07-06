@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect Admin | Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <h1 class="page-title">Admin Overview</h1>
+                
+                <div class="grid-4 mb-4" id="adminStats">
+                    <!-- Stats loaded via JS -->
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Recent Reports</h2>
+                            <button class="btn btn-outline" style="padding: 5px 10px;" onclick="location.href='admin-reports.html'">View All</button>
+                        </div>
+                        <div id="recentReportsList"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Dustbin Status Overview</h2>
+                            <button class="btn btn-outline" style="padding: 5px 10px;" onclick="location.href='admin-dustbins.html'">Manage</button>
+                        </div>
+                        <div id="dustbinStatsList"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const reports = JSON.parse(localStorage.getItem('ecoReports') || '[]');
+            const dustbins = JSON.parse(localStorage.getItem('ecoDustbins') || '[]');
+            
+            const pendingReports = reports.filter(r => r.status === 'Pending').length;
+            const fullDustbins = dustbins.filter(d => d.fillLevel >= 80).length;
+            
+            // Render Stats
+            document.getElementById('adminStats').innerHTML = `
+                <div class="card stat-card">
+                    <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-info">
+                        <h3>1,204</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon green"><i class="fa-solid fa-trash-can"></i></div>
+                    <div class="stat-info">
+                        <h3>${dustbins.length}</h3>
+                        <p>Tracked Dustbins</p>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="stat-info">
+                        <h3>${pendingReports}</h3>
+                        <p>Pending Reports</p>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon blue"><i class="fa-solid fa-recycle"></i></div>
+                    <div class="stat-info">
+                        <h3>15.2k <span style="font-size:1rem">kg</span></h3>
+                        <p>Waste Managed</p>
+                    </div>
+                </div>
+            `;
+            
+            // Render Recent Reports
+            const rList = document.getElementById('recentReportsList');
+            if(reports.length === 0) {
+                rList.innerHTML = '<p class="text-secondary">No reports yet.</p>';
+            } else {
+                reports.slice(-4).reverse().forEach(r => {
+                    let badge = '<span class="badge badge-yellow">Pending</span>';
+                    if(r.status === 'Resolved') badge = '<span class="badge badge-green">Resolved</span>';
+                    rList.innerHTML += `
+                        <div style="border-bottom: 1px solid var(--border-color); padding: 10px 0; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <strong>${r.location}</strong><br>
+                                <small class="text-secondary">${r.date}</small>
+                            </div>
+                            ${badge}
+                        </div>
+                    `;
+                });
+            }
+
+            // Render Dustbin Stats
+            const dList = document.getElementById('dustbinStatsList');
+            dustbins.slice(0, 4).forEach(d => {
+                let color = 'green';
+                if(d.fillLevel >= 80 && d.fillLevel < 95) color = 'orange';
+                else if(d.fillLevel >= 95) color = 'red';
+                
+                dList.innerHTML += `
+                    <div style="border-bottom: 1px solid var(--border-color); padding: 10px 0; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <strong>Bin #${d.id} (${d.type})</strong>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="width: 100px; height: 8px; background: var(--border-color); border-radius: 4px; overflow: hidden;">
+                                <div style="height: 100%; width: ${d.fillLevel}%; background: ${color};"></div>
+                            </div>
+                            <span style="width: 30px; font-size: 0.85rem;">${d.fillLevel}%</span>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+    </script>
+</body>
+</html>
