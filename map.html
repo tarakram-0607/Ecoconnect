@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | Nearby Dustbins</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        #map {
+            height: 600px;
+            width: 100%;
+            border-radius: var(--radius-lg);
+            z-index: 1;
+        }
+        .map-container {
+            position: relative;
+        }
+        .map-legend {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            z-index: 1000;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <!-- Topbar -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <h1 class="page-title">Nearby Dustbins & Recycling Centers</h1>
+                
+                <div class="card map-container">
+                    <div id="map"></div>
+                    <div class="map-legend">
+                        <h4 style="margin-bottom: 10px;">Legend</h4>
+                        <div class="legend-item"><div class="legend-color" style="background: green;"></div> Normal Bin</div>
+                        <div class="legend-item"><div class="legend-color" style="background: orange;"></div> Full Bin</div>
+                        <div class="legend-item"><div class="legend-color" style="background: red;"></div> Overflowing Bin</div>
+                        <div class="legend-item"><div class="legend-color" style="background: blue; border-radius: 0;"></div> Recycling Center</div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/map.js"></script>
+</body>
+</html>

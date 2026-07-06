@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | Community</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h1 class="page-title" style="margin-bottom: 0;">Community Clean-up Drives</h1>
+                    <button class="btn btn-primary" onclick="alert('Form to host an event will open.')"><i class="fa-solid fa-plus"></i> Host Event</button>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="img-card">
+                        <img src="https://images.unsplash.com/photo-1594708767771-a7502209ff51?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Clean up">
+                        <div class="img-card-content">
+                            <h3 style="margin-bottom: 10px; color: var(--text-primary); font-size: 1.25rem;">City Park Weekend Cleanup</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 5px;"><i class="fa-solid fa-calendar-day"></i> This Saturday, 8:00 AM</p>
+                            <p style="color: var(--text-secondary); margin-bottom: 15px;"><i class="fa-solid fa-location-dot"></i> Central City Park</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div class="badge badge-blue"><i class="fa-solid fa-users"></i> 45 Joined</div>
+                                <button class="btn btn-outline" onclick="joinEvent(this)">Join Drive</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="img-card">
+                        <img src="https://images.unsplash.com/photo-1618477461853-cf6ed80fbea5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="River Clean up">
+                        <div class="img-card-content">
+                            <h3 style="margin-bottom: 10px; color: var(--text-primary); font-size: 1.25rem;">Riverfront Plastic Sweep</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 5px;"><i class="fa-solid fa-calendar-day"></i> Next Sunday, 9:00 AM</p>
+                            <p style="color: var(--text-secondary); margin-bottom: 15px;"><i class="fa-solid fa-location-dot"></i> East River Bank</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div class="badge badge-blue"><i class="fa-solid fa-users"></i> 112 Joined</div>
+                                <button class="btn btn-outline" onclick="joinEvent(this)">Join Drive</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h2 class="card-title">Top Volunteers This Month</h2>
+                    </div>
+                    <div class="grid-4" style="text-align: center;">
+                        <div>
+                            <img src="https://ui-avatars.com/api/?name=Sarah+W&background=random" style="border-radius: 50%; width: 80px; margin-bottom: 10px;">
+                            <h4>Sarah W.</h4>
+                            <p class="text-secondary">4 Drives</p>
+                        </div>
+                        <div>
+                            <img src="https://ui-avatars.com/api/?name=Rahul+K&background=random" style="border-radius: 50%; width: 80px; margin-bottom: 10px;">
+                            <h4>Rahul K.</h4>
+                            <p class="text-secondary">3 Drives</p>
+                        </div>
+                        <div>
+                            <img src="https://ui-avatars.com/api/?name=Aisha+M&background=random" style="border-radius: 50%; width: 80px; margin-bottom: 10px;">
+                            <h4>Aisha M.</h4>
+                            <p class="text-secondary">3 Drives</p>
+                        </div>
+                        <div>
+                            <img src="https://ui-avatars.com/api/?name=David+L&background=random" style="border-radius: 50%; width: 80px; margin-bottom: 10px;">
+                            <h4>David L.</h4>
+                            <p class="text-secondary">2 Drives</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        function joinEvent(btn) {
+            if(btn.textContent === 'Join Drive') {
+                btn.textContent = 'Joined';
+                btn.classList.remove('btn-outline');
+                btn.classList.add('btn-primary');
+                alert('Thank you for volunteering!');
+            } else {
+                btn.textContent = 'Join Drive';
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline');
+            }
+        }
+    </script>
+</body>
+</html>

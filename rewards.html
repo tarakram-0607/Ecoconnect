@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | Rewards & Gamification</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .badge-icon { font-size: 3rem; margin-bottom: 10px; }
+        .badge-card { text-align: center; padding: 20px; }
+        .badge-locked { filter: grayscale(100%); opacity: 0.5; }
+        .leaderboard-row { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid var(--border-color); }
+        .leaderboard-rank { font-weight: 700; width: 40px; font-size: 1.2rem; }
+        .leaderboard-rank.first { color: gold; }
+        .leaderboard-rank.second { color: silver; }
+        .leaderboard-rank.third { color: #cd7f32; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <div class="welcome-banner" style="background: linear-gradient(135deg, #F6AD55, #DD6B20); margin-bottom: 24px;">
+                    <div class="welcome-text">
+                        <h1 style="color: white; font-size: 2rem;">Your Eco Score: 850</h1>
+                        <p style="color: white;">Rank: #4 in your city | 240 Eco Coins</p>
+                    </div>
+                    <div class="welcome-img d-none-sm" style="color: rgba(255,255,255,0.8); font-size: 4rem;">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">My Badges</h2>
+                        </div>
+                        <div class="grid-3">
+                            <div class="badge-card">
+                                <div class="badge-icon" style="color: #48BB78;">🌱</div>
+                                <h4>Beginner</h4>
+                                <p class="text-secondary" style="font-size:0.8rem;">Recycle 5 items</p>
+                            </div>
+                            <div class="badge-card">
+                                <div class="badge-icon" style="color: #63B3ED;">💧</div>
+                                <h4>Ocean Saver</h4>
+                                <p class="text-secondary" style="font-size:0.8rem;">Recycle 20 bottles</p>
+                            </div>
+                            <div class="badge-card badge-locked">
+                                <div class="badge-icon">🌳</div>
+                                <h4>Tree Hugger</h4>
+                                <p class="text-secondary" style="font-size:0.8rem;">Plant 1 tree</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">City Leaderboard</h2>
+                        </div>
+                        <div>
+                            <div class="leaderboard-row">
+                                <div class="leaderboard-rank first">1</div>
+                                <img src="https://ui-avatars.com/api/?name=Arjun+P&background=random" style="width:40px; border-radius:50%; margin-right:15px;">
+                                <div style="flex-grow: 1; font-weight: 600;">Arjun P.</div>
+                                <div style="font-weight: 700; color: var(--primary-color);">1250 pts</div>
+                            </div>
+                            <div class="leaderboard-row">
+                                <div class="leaderboard-rank second">2</div>
+                                <img src="https://ui-avatars.com/api/?name=Neha+S&background=random" style="width:40px; border-radius:50%; margin-right:15px;">
+                                <div style="flex-grow: 1; font-weight: 600;">Neha S.</div>
+                                <div style="font-weight: 700; color: var(--primary-color);">1100 pts</div>
+                            </div>
+                            <div class="leaderboard-row">
+                                <div class="leaderboard-rank third">3</div>
+                                <img src="https://ui-avatars.com/api/?name=Vikram+J&background=random" style="width:40px; border-radius:50%; margin-right:15px;">
+                                <div style="flex-grow: 1; font-weight: 600;">Vikram J.</div>
+                                <div style="font-weight: 700; color: var(--primary-color);">950 pts</div>
+                            </div>
+                            <div class="leaderboard-row" style="background: rgba(72, 187, 120, 0.1);">
+                                <div class="leaderboard-rank">4</div>
+                                <img src="https://ui-avatars.com/api/?name=You&background=2F855A&color=fff" style="width:40px; border-radius:50%; margin-right:15px;">
+                                <div style="flex-grow: 1; font-weight: 600;">You</div>
+                                <div style="font-weight: 700; color: var(--primary-color);">850 pts</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

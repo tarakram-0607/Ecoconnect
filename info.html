@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | Info & Support</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">About EcoConnect</h2>
+                        </div>
+                        <p class="text-secondary mb-3">EcoConnect is a Smart Plastic Waste Reduction & Cleanliness Management System built to encourage sustainable living.</p>
+                        <p class="text-secondary mb-3">Our mission is to reduce plastic pollution by providing education, gamification, and easy access to recycling facilities.</p>
+                        
+                        <div class="mt-4">
+                            <h3 class="mb-2">Contact Us</h3>
+                            <p class="text-secondary"><i class="fa-solid fa-envelope"></i> support@ecoconnect.com</p>
+                            <p class="text-secondary"><i class="fa-solid fa-phone"></i> +91 1800-ECO-HELP</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Feedback</h2>
+                        </div>
+                        <form onsubmit="alert('Thank you for your feedback!'); event.preventDefault();">
+                            <div class="form-group">
+                                <label>Subject</label>
+                                <input type="text" class="form-control" placeholder="E.g. App is great, found a bug" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Message</label>
+                                <textarea class="form-control" rows="4" placeholder="Tell us what you think..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Submit Feedback</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h2 class="card-title">Frequently Asked Questions</h2>
+                    </div>
+                    
+                    <div style="border-bottom: 1px solid var(--border-color); padding: 15px 0;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 5px;">How do I earn Eco Coins?</h4>
+                        <p class="text-secondary">You can earn coins by reporting overflowing dustbins, checking in at community cleanups, and using the scanner on recyclable items.</p>
+                    </div>
+                    <div style="border-bottom: 1px solid var(--border-color); padding: 15px 0;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 5px;">How do I redeem my Eco Coins?</h4>
+                        <p class="text-secondary">Head over to the 'Eco Products' page and exchange your coins for sustainable alternatives like bamboo toothbrushes and metal straws.</p>
+                    </div>
+                    <div style="padding: 15px 0;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 5px;">What happens when I report a bin?</h4>
+                        <p class="text-secondary">Your report is logged and our mock municipality dashboard receives an alert. The status will update to 'Resolved' once cleared.</p>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

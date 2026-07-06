@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | Recycling Companies</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <!-- Topbar -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h1 class="page-title" style="margin-bottom: 0;">Partnered Recycling Centers</h1>
+                    <div class="search-bar" style="display: flex;">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" placeholder="Search centers...">
+                    </div>
+                </div>
+                
+                <div class="grid-3" id="companiesGrid">
+                    <!-- Loaded via JS -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const centersStr = localStorage.getItem('ecoCenters');
+            const grid = document.getElementById('companiesGrid');
+            if(centersStr && grid) {
+                const centers = JSON.parse(centersStr);
+                
+                // Add images mock data
+                const mockImages = [
+                    'https://images.unsplash.com/photo-1604187351574-c75ca79f5807?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60',
+                    'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60',
+                    'https://images.unsplash.com/photo-1528323273322-d81458248d40?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60'
+                ];
+
+                centers.forEach((center, index) => {
+                    const badges = center.types.map(t => `<span class="badge badge-green">${t}</span>`).join(' ');
+                    const img = mockImages[index % mockImages.length];
+
+                    grid.innerHTML += `
+                        <div class="img-card">
+                            <img src="${img}" alt="${center.name}">
+                            <div class="img-card-content">
+                                <h3 style="margin-bottom: 5px; color: var(--text-primary); font-size: 1.2rem;">${center.name}</h3>
+                                <p style="color: var(--text-secondary); margin-bottom: 10px; font-size: 0.9rem;"><i class="fa-solid fa-location-dot"></i> ${center.address}</p>
+                                <p style="color: var(--text-secondary); margin-bottom: 15px; font-size: 0.9rem;"><i class="fa-solid fa-phone"></i> ${center.contact}</p>
+                                <div style="display: flex; gap: 5px; margin-bottom: 20px;">
+                                    ${badges}
+                                </div>
+                                <button class="btn btn-outline btn-block" onclick="location.href='map.html'">View on Map</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

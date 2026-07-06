@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | AI Chatbot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 150px);
+            max-height: 700px;
+        }
+        .chat-box {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: var(--bg-main);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .chat-message {
+            margin-bottom: 20px;
+            display: flex;
+        }
+        .chat-message.bot {
+            justify-content: flex-start;
+        }
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+        .chat-bubble {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: var(--radius-lg);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .bot .chat-bubble {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 0;
+            color: var(--text-primary);
+        }
+        .user .chat-bubble {
+            background: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 0;
+            box-shadow: var(--shadow-green);
+        }
+        .chat-input-area {
+            padding: 20px;
+            background: var(--bg-card);
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input-area input {
+            flex-grow: 1;
+            border-radius: 30px;
+        }
+        .btn-round {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <div class="card chat-container" style="padding: 0; overflow: hidden;">
+                    <div class="card-header" style="padding: 20px; margin-bottom: 0; background: var(--bg-card); border-bottom: 1px solid var(--border-color);">
+                        <h2 class="card-title"><i class="fa-solid fa-robot text-primary"></i> EcoBot Assistant</h2>
+                    </div>
+                    
+                    <div class="chat-box" id="chatBox">
+                        <div class="chat-message bot fade-in">
+                            <div class="chat-bubble">
+                                Hello! I'm EcoBot. 🌿 I can help you with recycling rules, identifying plastic types, or finding nearby centers. What's on your mind?
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form class="chat-input-area" onsubmit="sendMessage(event)">
+                        <input type="text" id="chatInput" class="form-control" placeholder="Ask about recycling..." required autocomplete="off">
+                        <button type="submit" class="btn btn-primary btn-round"><i class="fa-solid fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        const responses = {
+            "pizza": "Pizza boxes are usually contaminated with grease and cheese. The greasy part should go in the trash (or compost), but the clean top lid can be recycled!",
+            "battery": "Batteries are hazardous waste. Do NOT throw them in regular bins. Look for specialized e-waste collection bins in your nearby recycling centers.",
+            "pet": "PET (Type 1) plastic is highly recyclable. It includes water and soda bottles. Just crush them and put them in the Blue Bin.",
+            "compost": "You can compost vegetable peels, fruit scraps, coffee grounds, and dry leaves. Avoid meat, dairy, and oils.",
+            "default": "That's a great question! While I'm still learning, I recommend checking our 'Learn & Guide' section for detailed segregation rules. Let me know if you need help finding a dustbin!"
+        };
+
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if(!msg) return;
+
+            addMessage(msg, 'user');
+            input.value = '';
+
+            // Simulate typing delay
+            setTimeout(() => {
+                let botMsg = responses['default'];
+                const lowerMsg = msg.toLowerCase();
+                
+                if(lowerMsg.includes('pizza')) botMsg = responses['pizza'];
+                else if(lowerMsg.includes('battery') || lowerMsg.includes('batteries')) botMsg = responses['battery'];
+                else if(lowerMsg.includes('pet') || lowerMsg.includes('bottle')) botMsg = responses['pet'];
+                else if(lowerMsg.includes('compost')) botMsg = responses['compost'];
+                
+                addMessage(botMsg, 'bot');
+            }, 1000);
+        }
+
+        function addMessage(text, sender) {
+            const box = document.getElementById('chatBox');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${sender} fade-in`;
+            msgDiv.innerHTML = `<div class="chat-bubble">${text}</div>`;
+            box.appendChild(msgDiv);
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+</html>

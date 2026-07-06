@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-green);
+        }
+        .welcome-text h1 { margin-bottom: 10px; font-size: 2.2rem; }
+        .welcome-text p { font-size: 1.1rem; opacity: 0.9; }
+        .welcome-img { font-size: 5rem; opacity: 0.8; }
+        
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar container -->
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <!-- Topbar container -->
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <div class="welcome-banner">
+                    <div class="welcome-text">
+                        <h1>Welcome back, <span id="dashName">Eco Warrior</span>! 🌿</h1>
+                        <p>You've helped save 4.5kg of plastic from landfills this month. Keep it up!</p>
+                        <div class="quick-actions">
+                            <button class="btn btn-outline" style="color: white; border-color: white;" onclick="location.href='report.html'"><i class="fa-solid fa-camera"></i> Report Bin</button>
+                            <button class="btn" style="background: white; color: var(--primary-color);" onclick="location.href='map.html'"><i class="fa-solid fa-map"></i> View Map</button>
+                        </div>
+                    </div>
+                    <div class="welcome-img d-none-sm">
+                        <i class="fa-solid fa-globe"></i>
+                    </div>
+                </div>
+
+                <div class="grid-4 mb-4">
+                    <div class="card stat-card">
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-recycle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>12.5 <span style="font-size:1rem">kg</span></h3>
+                            <p>Waste Recycled</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-leaf"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>850</h3>
+                            <p>Eco Score</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>5</h3>
+                            <p>Reports Resolved</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-coins"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>240</h3>
+                            <p>Eco Coins</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Recycling Activity</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Daily Eco Tip</h2>
+                        </div>
+                        <div style="background: rgba(72, 187, 120, 0.1); padding: 20px; border-radius: var(--radius-md); border-left: 4px solid var(--primary-color);">
+                            <h3 class="text-primary mb-1"><i class="fa-solid fa-lightbulb"></i> Did you know?</h3>
+                            <p style="color: var(--text-secondary); font-size: 1.1rem;">
+                                Upcycling old plastic containers into plant pots not only reduces waste but also adds greenery to your space. Try it this weekend!
+                            </p>
+                        </div>
+                        
+                        <div class="mt-2">
+                            <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--text-primary);">Recent Activity</h3>
+                            <ul style="list-style: none;">
+                                <li style="padding: 10px 0; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                                    <div><i class="fa-solid fa-check-circle text-primary" style="margin-right: 10px;"></i> Reported overflowing bin</div>
+                                    <span class="badge badge-green">Resolved</span>
+                                </li>
+                                <li style="padding: 10px 0; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                                    <div><i class="fa-solid fa-qrcode text-primary" style="margin-right: 10px;"></i> Scanned PET bottle</div>
+                                    <span class="badge badge-blue">+10 Coins</span>
+                                </li>
+                                <li style="padding: 10px 0; display: flex; justify-content: space-between; align-items: center;">
+                                    <div><i class="fa-solid fa-book-open text-primary" style="margin-right: 10px;"></i> Read: Composting 101</div>
+                                    <span class="badge badge-blue">+5 Coins</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/charts.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userStr = localStorage.getItem('ecoUser');
+            if(userStr) {
+                const user = JSON.parse(userStr);
+                document.getElementById('dashName').textContent = user.name.split(' ')[0];
+            }
+        });
+    </script>
+</body>
+</html>

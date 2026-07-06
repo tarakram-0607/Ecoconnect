@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | Report Issue</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <h1 class="page-title">Report Overflowing Dustbin</h1>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Submit a Report</h2>
+                        </div>
+                        <form id="reportForm" onsubmit="submitReport(event)">
+                            <div class="form-group">
+                                <label>Location</label>
+                                <div class="search-bar" style="width: 100%;">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    <input type="text" id="reportLoc" placeholder="Enter address or landmark" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Photo Proof</label>
+                                <input type="file" class="form-control" accept="image/*" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea class="form-control" id="reportDesc" rows="4" placeholder="Describe the issue..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Submit Report</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Your Recent Reports</h2>
+                        </div>
+                        <div id="reportsList">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        function loadReports() {
+            const list = document.getElementById('reportsList');
+            const reportsStr = localStorage.getItem('ecoReports');
+            
+            if(reportsStr) {
+                const reports = JSON.parse(reportsStr);
+                if(reports.length === 0) {
+                    list.innerHTML = '<p class="text-secondary text-center">No reports submitted yet.</p>';
+                } else {
+                    list.innerHTML = '';
+                    reports.reverse().forEach(r => {
+                        let badge = '<span class="badge badge-yellow">Pending</span>';
+                        if(r.status === 'Resolved') badge = '<span class="badge badge-green">Resolved</span>';
+                        
+                        list.innerHTML += `
+                            <div style="border-bottom: 1px solid var(--border-color); padding: 15px 0;">
+                                <div style="display:flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <h4 style="color: var(--text-primary);"><i class="fa-solid fa-location-dot text-primary"></i> ${r.location}</h4>
+                                    ${badge}
+                                </div>
+                                <p class="text-secondary" style="font-size: 0.9rem;">${r.date}</p>
+                            </div>
+                        `;
+                    });
+                }
+            }
+        }
+
+        function submitReport(e) {
+            e.preventDefault();
+            const loc = document.getElementById('reportLoc').value;
+            
+            const newReport = {
+                id: Date.now(),
+                location: loc,
+                date: new Date().toLocaleDateString(),
+                status: 'Pending'
+            };
+            
+            const reports = JSON.parse(localStorage.getItem('ecoReports') || '[]');
+            reports.push(newReport);
+            localStorage.setItem('ecoReports', JSON.stringify(reports));
+            
+            alert('Report submitted successfully! Thank you for keeping the community clean.');
+            document.getElementById('reportForm').reset();
+            loadReports();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadReports);
+    </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | Eco Products</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h1 class="page-title" style="margin-bottom: 0;">Eco-friendly Alternatives</h1>
+                    <div class="badge badge-yellow" style="font-size: 1rem;"><i class="fa-solid fa-coins"></i> Use Eco Coins!</div>
+                </div>
+                
+                <p class="text-secondary mb-4">Switch out single-use plastics with these sustainable alternatives. You can redeem them using your earned Eco Coins.</p>
+                
+                <div class="grid-4" id="productsGrid">
+                    <!-- Products -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('productsGrid');
+            const products = [
+                { name: "Bamboo Toothbrush (Set of 4)", coins: 50, img: "https://images.unsplash.com/photo-1607613009820-a29f4bea357b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=60" },
+                { name: "Reusable Steel Straws", coins: 80, img: "https://images.unsplash.com/photo-1590740636881-807d9b54c0e6?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=60" },
+                { name: "Cotton Tote Bag", coins: 120, img: "https://images.unsplash.com/photo-1597484661858-a532be961d67?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=60" },
+                { name: "Glass Water Bottle", coins: 150, img: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=60" }
+            ];
+
+            products.forEach((p) => {
+                grid.innerHTML += `
+                    <div class="img-card">
+                        <img src="${p.img}" alt="${p.name}">
+                        <div class="img-card-content" style="text-align: center;">
+                            <h3 style="margin-bottom: 10px; color: var(--text-primary); font-size: 1.1rem;">${p.name}</h3>
+                            <div style="font-weight: 700; color: #DD6B20; margin-bottom: 15px; font-size: 1.2rem;">
+                                <i class="fa-solid fa-coins"></i> ${p.coins} Coins
+                            </div>
+                            <button class="btn btn-primary btn-block" onclick="alert('Item added to cart!')">Redeem</button>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+    </script>
+</body>
+</html>

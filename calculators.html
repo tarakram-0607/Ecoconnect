@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoConnect | Calculators</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .result-box {
+            background: rgba(72, 187, 120, 0.1);
+            border: 1px solid var(--primary-light);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+        .result-box h2 {
+            color: var(--primary-dark);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="sidebar"></nav>
+
+        <div class="main-content">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="page-content fade-in">
+                <h1 class="page-title">Eco Calculators</h1>
+                
+                <div class="grid-2">
+                    <!-- Plastic Waste Calculator -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title"><i class="fa-solid fa-bottle-water text-primary"></i> Plastic Waste Calculator</h2>
+                        </div>
+                        <p class="text-secondary mb-3">Estimate your monthly plastic consumption footprint.</p>
+                        
+                        <form id="plasticForm" onsubmit="calcPlastic(event)">
+                            <div class="form-group">
+                                <label>Plastic bottles per week</label>
+                                <input type="number" id="pBottles" class="form-control" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Plastic bags per week</label>
+                                <input type="number" id="pBags" class="form-control" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Food containers per week</label>
+                                <input type="number" id="pContainers" class="form-control" value="0" min="0">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Calculate Plastic Footprint</button>
+                        </form>
+                        
+                        <div class="result-box" id="plasticResult">
+                            <h2 id="plasticVal">0 kg</h2>
+                            <p>of plastic waste per year</p>
+                        </div>
+                    </div>
+
+                    <!-- Carbon Footprint Calculator -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title"><i class="fa-solid fa-car text-primary"></i> Carbon Footprint Calculator</h2>
+                        </div>
+                        <p class="text-secondary mb-3">Estimate your monthly carbon emissions.</p>
+                        
+                        <form id="carbonForm" onsubmit="calcCarbon(event)">
+                            <div class="form-group">
+                                <label>Monthly Electricity Bill ($/₹)</label>
+                                <input type="number" id="cPower" class="form-control" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Kilometers driven per week (car)</label>
+                                <input type="number" id="cDrive" class="form-control" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Flights taken per year</label>
+                                <input type="number" id="cFlight" class="form-control" value="0" min="0">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Calculate Carbon Footprint</button>
+                        </form>
+
+                        <div class="result-box" id="carbonResult">
+                            <h2 id="carbonVal">0 tonnes</h2>
+                            <p>of CO2 equivalent per year</p>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        function calcPlastic(e) {
+            e.preventDefault();
+            const bottles = parseInt(document.getElementById('pBottles').value) || 0;
+            const bags = parseInt(document.getElementById('pBags').value) || 0;
+            const containers = parseInt(document.getElementById('pContainers').value) || 0;
+            
+            // Rough estimate: bottle=15g, bag=5g, container=30g
+            const weeklyWeight = (bottles * 0.015) + (bags * 0.005) + (containers * 0.030);
+            const yearlyWeight = weeklyWeight * 52;
+            
+            document.getElementById('plasticVal').textContent = yearlyWeight.toFixed(1) + ' kg';
+            document.getElementById('plasticResult').style.display = 'block';
+        }
+
+        function calcCarbon(e) {
+            e.preventDefault();
+            const power = parseInt(document.getElementById('cPower').value) || 0;
+            const drive = parseInt(document.getElementById('cDrive').value) || 0;
+            const flight = parseInt(document.getElementById('cFlight').value) || 0;
+            
+            // Rough estimate formula
+            const powerCO2 = power * 12 * 0.0005; // metric tonnes per year
+            const driveCO2 = drive * 52 * 0.0002;
+            const flightCO2 = flight * 0.5; // half tonne per flight avg
+            
+            const total = powerCO2 + driveCO2 + flightCO2;
+            
+            document.getElementById('carbonVal').textContent = total.toFixed(2) + ' tonnes';
+            document.getElementById('carbonResult').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
