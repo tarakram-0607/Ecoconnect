@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoConnect | AI Chatbot</title>
+    <title>EcoConnect | AI RAG Chatbot</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components.css">
@@ -12,7 +12,7 @@
             display: flex;
             flex-direction: column;
             height: calc(100vh - 150px);
-            max-height: 700px;
+            max-height: 760px;
         }
         .chat-box {
             flex-grow: 1;
@@ -22,7 +22,7 @@
             border-bottom: 1px solid var(--border-color);
         }
         .chat-message {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             display: flex;
         }
         .chat-message.bot {
@@ -32,11 +32,12 @@
             justify-content: flex-end;
         }
         .chat-bubble {
-            max-width: 70%;
+            max-width: 78%;
             padding: 12px 18px;
             border-radius: var(--radius-lg);
             font-size: 0.95rem;
-            line-height: 1.5;
+            line-height: 1.55;
+            word-break: break-word;
         }
         .bot .chat-bubble {
             background: var(--bg-card);
@@ -44,14 +45,68 @@
             border-bottom-left-radius: 0;
             color: var(--text-primary);
         }
+        .bot .chat-bubble a {
+            color: var(--primary-color);
+            text-decoration: underline;
+            font-weight: 600;
+        }
         .user .chat-bubble {
             background: var(--primary-color);
             color: white;
             border-bottom-right-radius: 0;
             box-shadow: var(--shadow-green);
         }
+        .rag-sources {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+        .rag-source-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            text-decoration: none !important;
+            color: var(--text-primary) !important;
+            font-weight: 500 !important;
+        }
+        .rag-source-pill:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color) !important;
+        }
+        .quick-prompts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .quick-chip {
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .quick-chip:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
         .chat-input-area {
-            padding: 20px;
+            padding: 16px 20px;
             background: var(--bg-card);
             display: flex;
             gap: 10px;
@@ -69,6 +124,10 @@
             justify-content: center;
             padding: 0;
         }
+        .typing-indicator {
+            font-style: italic;
+            color: var(--text-secondary);
+        }
     </style>
 </head>
 <body>
@@ -81,21 +140,36 @@
 
             <main class="page-content fade-in">
                 <div class="card chat-container" style="padding: 0; overflow: hidden;">
-                    <div class="card-header" style="padding: 20px; margin-bottom: 0; background: var(--bg-card); border-bottom: 1px solid var(--border-color);">
-                        <h2 class="card-title"><i class="fa-solid fa-robot text-primary"></i> EcoBot Assistant</h2>
+                    <div class="card-header" style="padding: 16px 20px; margin-bottom: 0; background: var(--bg-card); border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <h2 class="card-title"><i class="fa-solid fa-robot text-primary"></i> EcoBot RAG Assistant</h2>
+                            <span id="ragStatusBadge" class="badge badge-blue">Checking RAG...</span>
+                        </div>
+                        <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.82rem;" onclick="clearChat()">
+                            <i class="fa-solid fa-rotate-left"></i> Clear Chat
+                        </button>
                     </div>
                     
                     <div class="chat-box" id="chatBox">
                         <div class="chat-message bot fade-in">
                             <div class="chat-bubble">
-                                Hello! I'm EcoBot. 🌿 I can help you with recycling rules, identifying plastic types, or finding nearby centers. What's on your mind?
+                                Hello! I'm EcoBot powered by **MongoDB RAG + Google Gemini**. 🌿 I retrieve answers directly from EcoConnect's guides, recycling center directory, and live MongoDB complaint records. Ask me anything!
                             </div>
                         </div>
                     </div>
+
+                    <div class="quick-prompts">
+                        <button type="button" class="quick-chip" onclick="askQuick('How do I report an overflowing bin with a PIN code?')">How to report a bin?</button>
+                        <button type="button" class="quick-chip" onclick="askQuick('Explain red, blue, and green map marker colors')">Map marker colors</button>
+                        <button type="button" class="quick-chip" onclick="askQuick('Which waste goes in green, blue, and red bins?')">Bin segregation</button>
+                        <button type="button" class="quick-chip" onclick="askQuick('Check complaints in PIN 110001')">Check PIN 110001</button>
+                        <button type="button" class="quick-chip" onclick="askQuick('How to dispose of batteries and e-waste?')">Batteries & E-waste</button>
+                        <button type="button" class="quick-chip" onclick="askQuick('What plastic types 1 to 7 are recyclable?')">Plastic types 1–7</button>
+                    </div>
                     
                     <form class="chat-input-area" onsubmit="sendMessage(event)">
-                        <input type="text" id="chatInput" class="form-control" placeholder="Ask about recycling..." required autocomplete="off">
-                        <button type="submit" class="btn btn-primary btn-round"><i class="fa-solid fa-paper-plane"></i></button>
+                        <input type="text" id="chatInput" class="form-control" placeholder="Ask about recycling, EcoConnect guides, or a 6-digit PIN..." required autocomplete="off">
+                        <button type="submit" id="chatSendBtn" class="btn btn-primary btn-round"><i class="fa-solid fa-paper-plane"></i></button>
                     </form>
                 </div>
             </main>
@@ -103,47 +177,125 @@
     </div>
 
     <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/main.js"></script>
     <script>
-        const responses = {
-            "pizza": "Pizza boxes are usually contaminated with grease and cheese. The greasy part should go in the trash (or compost), but the clean top lid can be recycled!",
-            "battery": "Batteries are hazardous waste. Do NOT throw them in regular bins. Look for specialized e-waste collection bins in your nearby recycling centers.",
-            "pet": "PET (Type 1) plastic is highly recyclable. It includes water and soda bottles. Just crush them and put them in the Blue Bin.",
-            "compost": "You can compost vegetable peels, fruit scraps, coffee grounds, and dry leaves. Avoid meat, dairy, and oils.",
-            "default": "That's a great question! While I'm still learning, I recommend checking our 'Learn & Guide' section for detailed segregation rules. Let me know if you need help finding a dustbin!"
-        };
+        const chatHistory = [];
 
-        function sendMessage(e) {
-            e.preventDefault();
-            const input = document.getElementById('chatInput');
-            const msg = input.value.trim();
-            if(!msg) return;
-
-            addMessage(msg, 'user');
-            input.value = '';
-
-            // Simulate typing delay
-            setTimeout(() => {
-                let botMsg = responses['default'];
-                const lowerMsg = msg.toLowerCase();
-                
-                if(lowerMsg.includes('pizza')) botMsg = responses['pizza'];
-                else if(lowerMsg.includes('battery') || lowerMsg.includes('batteries')) botMsg = responses['battery'];
-                else if(lowerMsg.includes('pet') || lowerMsg.includes('bottle')) botMsg = responses['pet'];
-                else if(lowerMsg.includes('compost')) botMsg = responses['compost'];
-                
-                addMessage(botMsg, 'bot');
-            }, 1000);
+        function formatBotMarkdown(text) {
+            let safe = EcoAPI.escapeHtml(text);
+            safe = safe.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, url) => {
+                const cleanUrl = url.replace(/"/g, '');
+                if (/^([a-zA-Z0-9_-]+\.html(\?[a-zA-Z0-9_=&%-]+)?)$/.test(cleanUrl)) {
+                    return `<a href="${cleanUrl}">${label}</a>`;
+                }
+                return label;
+            });
+            safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+            safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+            safe = safe.replace(/\n/g, '<br>');
+            return safe;
         }
 
-        function addMessage(text, sender) {
+        function buildSourcesHtml(sources) {
+            if (!Array.isArray(sources) || sources.length === 0) return '';
+            const pills = sources.map((s) => {
+                const safeUrl = /^([a-zA-Z0-9_-]+\.html(\?[a-zA-Z0-9_=&%-]+)?)$/.test(s.url || '') ? s.url : 'learn.html';
+                const pct = typeof s.score === 'number' ? ` (${Math.round(s.score * 100)}%)` : '';
+                return `<a href="${safeUrl}" class="rag-source-pill"><i class="fa-solid fa-book-open"></i> ${EcoAPI.escapeHtml(s.title)}${pct}</a>`;
+            }).join('');
+            return `<div class="rag-sources"><span>Retrieved Sources:</span>${pills}</div>`;
+        }
+
+        function addMessage(text, sender, options = {}) {
             const box = document.getElementById('chatBox');
             const msgDiv = document.createElement('div');
             msgDiv.className = `chat-message ${sender} fade-in`;
-            msgDiv.innerHTML = `<div class="chat-bubble">${text}</div>`;
+
+            const bubble = document.createElement('div');
+            bubble.className = options.isTyping ? 'chat-bubble typing-indicator' : 'chat-bubble';
+            if (sender === 'user') {
+                bubble.textContent = text;
+            } else if (options.isTyping) {
+                bubble.textContent = text;
+            } else {
+                bubble.innerHTML = formatBotMarkdown(text) + buildSourcesHtml(options.sources);
+            }
+
+            msgDiv.appendChild(bubble);
             box.appendChild(msgDiv);
             box.scrollTop = box.scrollHeight;
+            return msgDiv;
         }
+
+        async function loadRagStatus() {
+            const badge = document.getElementById('ragStatusBadge');
+            try {
+                const status = await EcoAPI.getChatbotStatus();
+                if (status.geminiConfigured) {
+                    badge.className = 'badge badge-green';
+                    badge.textContent = `Gemini RAG · ${status.embeddedChunks}/${status.totalChunks} Vectors`;
+                } else {
+                    badge.className = 'badge badge-yellow';
+                    badge.textContent = `RAG Retrieval (${status.totalChunks} Chunks · Set GEMINI_API_KEY in .env)`;
+                }
+            } catch (_err) {
+                badge.className = 'badge badge-red';
+                badge.textContent = 'RAG Server Offline';
+            }
+        }
+
+        function askQuick(question) {
+            const input = document.getElementById('chatInput');
+            input.value = question;
+            sendMessage(new Event('submit', { cancelable: true }));
+        }
+
+        function clearChat() {
+            chatHistory.length = 0;
+            const box = document.getElementById('chatBox');
+            box.innerHTML = `
+                <div class="chat-message bot fade-in">
+                    <div class="chat-bubble">
+                        Chat cleared! 🌿 Ask me about recycling rules, plastic types, bin colors, reporting issues, or check a 6-digit PIN code.
+                    </div>
+                </div>
+            `;
+        }
+
+        async function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('chatSendBtn');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            addMessage(msg, 'user');
+            chatHistory.push({ role: 'user', text: msg });
+            input.value = '';
+            input.disabled = true;
+            sendBtn.disabled = true;
+
+            const typingNode = addMessage('Searching EcoConnect knowledge & generating answer...', 'bot', { isTyping: true });
+
+            try {
+                const data = await EcoAPI.askChatbot(msg, chatHistory.slice(-8));
+                typingNode.remove();
+                const replyText = data.reply || 'Sorry, I could not generate a response.';
+                addMessage(replyText, 'bot', { sources: data.sources });
+                chatHistory.push({ role: 'bot', text: replyText });
+            } catch (err) {
+                typingNode.remove();
+                addMessage(`Unable to reach EcoBot RAG server (${err.message}). Make sure the server is running with npm start.`, 'bot');
+            } finally {
+                input.disabled = false;
+                sendBtn.disabled = false;
+                input.focus();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadRagStatus);
     </script>
 </body>
 </html>

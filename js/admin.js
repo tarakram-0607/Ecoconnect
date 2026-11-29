@@ -2,7 +2,10 @@
 
 function checkAdminAuth() {
     const isAdmin = localStorage.getItem('ecoAdmin');
-    if (isAdmin !== 'true') {
+    const token = localStorage.getItem('ecoAdminToken');
+    if (isAdmin !== 'true' || !token) {
+        localStorage.removeItem('ecoAdmin');
+        localStorage.removeItem('ecoAdminToken');
         window.location.href = 'admin-login.html';
     }
 }
@@ -74,6 +77,7 @@ function initAdminLayout() {
 
 function adminLogout() {
     localStorage.removeItem('ecoAdmin');
+    localStorage.removeItem('ecoAdminToken');
     window.location.href = 'admin-login.html';
 }
 

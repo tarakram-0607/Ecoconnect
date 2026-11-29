@@ -7,6 +7,27 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components.css">
+    <style>
+        .admin-filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+            align-items: end;
+        }
+        .thumb-sm {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .action-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+    </style>
 </head>
 <body>
 
@@ -17,26 +38,63 @@
             <header class="topbar" id="topbar"></header>
 
             <main class="page-content fade-in">
-                <h1 class="page-title">Manage User Reports</h1>
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px;">
+                    <h1 class="page-title" style="margin-bottom: 0;">Manage Citizen Complaints</h1>
+                    <a href="map.html" target="_blank" class="btn btn-outline"><i class="fa-solid fa-map-location-dot"></i> Open Cleanliness Map</a>
+                </div>
                 
                 <div class="card">
                     <div class="card-header">
-                        <h2 class="card-title">All Reports</h2>
+                        <h2 class="card-title">All Municipal Complaints</h2>
+                        <span id="adminCountsSummary" class="text-secondary" style="font-size: 0.9rem;"></span>
+                    </div>
+
+                    <div class="admin-filter-row">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="adminPinFilter">Filter by PIN Code</label>
+                            <input type="text" id="adminPinFilter" class="form-control" placeholder="e.g. 110001" maxlength="6" inputmode="numeric">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="adminCategoryFilter">Category</label>
+                            <select id="adminCategoryFilter" class="form-control">
+                                <option value="All">All Categories</option>
+                                <option value="Overflowing Dustbin">Overflowing Dustbin</option>
+                                <option value="Plastic Waste Accumulation">Plastic Waste Accumulation</option>
+                                <option value="Damaged Dustbin">Damaged Dustbin</option>
+                                <option value="Illegal Dumping">Illegal Dumping</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="adminStatusFilter">Status</label>
+                            <select id="adminStatusFilter" class="form-control">
+                                <option value="All">All Statuses</option>
+                                <option value="Pending">Pending Cleaning</option>
+                                <option value="In Progress">Cleaning In Progress</option>
+                                <option value="Awaiting Verification">Cleaned (Awaiting Citizen Verification)</option>
+                                <option value="Verified">Completed & Citizen Verified</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="btn btn-primary" onclick="loadAdminReports()">Filter</button>
+                            <button type="button" class="btn btn-outline" onclick="resetAdminFilters()">Reset</button>
+                        </div>
                     </div>
                     
                     <div style="overflow-x: auto;">
                         <table style="width: 100%; border-collapse: collapse; text-align: left;">
                             <thead>
                                 <tr style="border-bottom: 2px solid var(--border-color);">
-                                    <th style="padding: 12px; color: var(--text-secondary);">ID</th>
-                                    <th style="padding: 12px; color: var(--text-secondary);">Date</th>
-                                    <th style="padding: 12px; color: var(--text-secondary);">Location</th>
+                                    <th style="padding: 12px; color: var(--text-secondary);">Complaint ID</th>
+                                    <th style="padding: 12px; color: var(--text-secondary);">Photo</th>
+                                    <th style="padding: 12px; color: var(--text-secondary);">PIN & Category</th>
+                                    <th style="padding: 12px; color: var(--text-secondary);">Location & Citizen</th>
                                     <th style="padding: 12px; color: var(--text-secondary);">Status</th>
-                                    <th style="padding: 12px; color: var(--text-secondary);">Action</th>
+                                    <th style="padding: 12px; color: var(--text-secondary);">Municipal Action</th>
                                 </tr>
                             </thead>
                             <tbody id="adminReportsTable">
-                                <!-- Populated via JS -->
+                                <tr><td colspan="6" class="text-center" style="padding: 20px;">Loading complaints...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -46,51 +104,124 @@
     </div>
 
     <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/admin.js"></script>
     <script>
-        function loadAdminReports() {
+        async function loadAdminReports() {
             const table = document.getElementById('adminReportsTable');
-            const reports = JSON.parse(localStorage.getItem('ecoReports') || '[]');
-            
-            table.innerHTML = '';
-            if(reports.length === 0) {
-                table.innerHTML = '<tr><td colspan="5" class="text-center" style="padding: 20px;">No reports found.</td></tr>';
-            } else {
-                reports.reverse().forEach(r => {
-                    let badge = '<span class="badge badge-yellow">Pending</span>';
-                    let actionBtn = `<button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;" onclick="resolveReport(${r.id})">Mark Resolved</button>`;
-                    
-                    if(r.status === 'Resolved') {
-                        badge = '<span class="badge badge-green">Resolved</span>';
-                        actionBtn = '<button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;" disabled>Resolved</button>';
+            const pinCode = document.getElementById('adminPinFilter').value.trim();
+            const category = document.getElementById('adminCategoryFilter').value;
+            const status = document.getElementById('adminStatusFilter').value;
+
+            try {
+                const { complaints, counts } = await EcoAPI.fetchComplaints({
+                    pinCode,
+                    category,
+                    status
+                });
+
+                document.getElementById('adminCountsSummary').textContent =
+                    `Total: ${counts.total} · Pending: ${counts.pending} · In Progress: ${counts.inProgress} · Verified: ${counts.verified}`;
+
+                if (!complaints || complaints.length === 0) {
+                    table.innerHTML = '<tr><td colspan="6" class="text-center" style="padding: 20px;">No complaints match the current filters.</td></tr>';
+                    return;
+                }
+
+                table.innerHTML = complaints.map((c) => {
+                    const meta = EcoAPI.getStatusMeta(c.status);
+                    const dateStr = new Date(c.createdAt).toLocaleString();
+
+                    let actionButtons = '';
+                    if (c.status === 'Pending') {
+                        actionButtons = `
+                            <button class="btn btn-primary" style="padding: 6px 10px; font-size: 0.78rem; background:#3182CE;" onclick="changeStatus('${c.id}', 'In Progress')">
+                                <i class="fa-solid fa-truck-fast"></i> Start Cleaning (Blue)
+                            </button>
+                            <button class="btn btn-outline" style="padding: 6px 10px; font-size: 0.78rem;" onclick="changeStatus('${c.id}', 'Awaiting Verification')">
+                                Mark Cleaned (Needs Verify)
+                            </button>
+                        `;
+                    } else if (c.status === 'In Progress') {
+                        actionButtons = `
+                            <button class="btn btn-primary" style="padding: 6px 10px; font-size: 0.78rem; background:#2B6CB0;" onclick="changeStatus('${c.id}', 'Awaiting Verification')">
+                                <i class="fa-solid fa-clipboard-check"></i> Mark Cleaned (Awaiting Citizen)
+                            </button>
+                        `;
+                    } else if (c.status === 'Awaiting Verification') {
+                        actionButtons = `<span class="text-secondary" style="font-size:0.82rem;"><i class="fa-solid fa-hourglass-half"></i> Waiting for citizen verification</span>`;
+                    } else {
+                        actionButtons = `<span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> Citizen Verified</span>`;
                     }
 
-                    table.innerHTML += `
+                    return `
                         <tr style="border-bottom: 1px solid var(--border-color);">
-                            <td style="padding: 12px;">#${r.id}</td>
-                            <td style="padding: 12px;">${r.date}</td>
-                            <td style="padding: 12px; font-weight: 500;">${r.location}</td>
-                            <td style="padding: 12px;">${badge}</td>
-                            <td style="padding: 12px;">${actionBtn}</td>
+                            <td style="padding: 12px;">
+                                <strong>${EcoAPI.escapeHtml(c.complaintCode)}</strong><br>
+                                <small class="text-secondary">${EcoAPI.escapeHtml(dateStr)}</small>
+                            </td>
+                            <td style="padding: 12px;">
+                                <a href="${EcoAPI.escapeHtml(c.photoUrl)}" target="_blank" title="View full photo">
+                                    <img src="${EcoAPI.escapeHtml(c.photoUrl)}" alt="Photo" class="thumb-sm">
+                                </a>
+                            </td>
+                            <td style="padding: 12px;">
+                                <span class="badge badge-blue">PIN: ${EcoAPI.escapeHtml(c.pinCode)}</span><br>
+                                <span style="font-weight: 500; font-size: 0.9rem;">${EcoAPI.escapeHtml(c.category)}</span>
+                            </td>
+                            <td style="padding: 12px;">
+                                <div style="font-weight: 500;">${EcoAPI.escapeHtml(c.locationName)}</div>
+                                <small class="text-secondary">${EcoAPI.escapeHtml(c.citizenName)} (${EcoAPI.escapeHtml(c.citizenPhone)})</small><br>
+                                <small class="text-secondary">Coords: ${c.coordinates.lat.toFixed(4)}, ${c.coordinates.lng.toFixed(4)}</small>
+                            </td>
+                            <td style="padding: 12px;">
+                                <span class="badge ${meta.badgeClass}">${EcoAPI.escapeHtml(meta.label)}</span>
+                            </td>
+                            <td style="padding: 12px;">
+                                <div class="action-stack">${actionButtons}</div>
+                            </td>
                         </tr>
                     `;
-                });
+                }).join('');
+            } catch (err) {
+                table.innerHTML = `<tr><td colspan="6" class="text-center" style="padding: 20px; color:#E53E3E;">${EcoAPI.escapeHtml(err.message)}</td></tr>`;
             }
         }
 
-        function resolveReport(id) {
-            let reports = JSON.parse(localStorage.getItem('ecoReports') || '[]');
-            reports = reports.map(r => {
-                if(r.id === id) {
-                    r.status = 'Resolved';
+        async function changeStatus(id, nextStatus) {
+            try {
+                await EcoAPI.updateComplaintStatus(id, nextStatus, `Status updated to ${nextStatus} by Municipal Authority.`);
+                await loadAdminReports();
+            } catch (err) {
+                alert(err.message || 'Failed to update status.');
+                if (err.status === 401 || err.status === 403) {
+                    adminLogout();
                 }
-                return r;
-            });
-            localStorage.setItem('ecoReports', JSON.stringify(reports));
+            }
+        }
+
+        function resetAdminFilters() {
+            document.getElementById('adminPinFilter').value = '';
+            document.getElementById('adminCategoryFilter').value = 'All';
+            document.getElementById('adminStatusFilter').value = 'All';
             loadAdminReports();
         }
 
-        document.addEventListener('DOMContentLoaded', loadAdminReports);
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAdminReports();
+            document.getElementById('adminPinFilter').addEventListener('input', (e) => {
+                e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+                if (e.target.value.length === 0 || e.target.value.length === 6) {
+                    loadAdminReports();
+                }
+            });
+            document.getElementById('adminCategoryFilter').addEventListener('change', loadAdminReports);
+            document.getElementById('adminStatusFilter').addEventListener('change', loadAdminReports);
+
+            EcoAPI.subscribeToComplaintUpdates(() => {
+                loadAdminReports();
+            }, 10000);
+        });
     </script>
 </body>
 </html>

@@ -29,8 +29,8 @@
             <main class="page-content fade-in">
                 <div class="welcome-banner" style="background: linear-gradient(135deg, #F6AD55, #DD6B20); margin-bottom: 24px;">
                     <div class="welcome-text">
-                        <h1 style="color: white; font-size: 2rem;">Your Eco Score: 850</h1>
-                        <p style="color: white;">Rank: #4 in your city | 240 Eco Coins</p>
+                        <h1 style="color: white; font-size: 2rem;" id="rewardsScoreHeading">Your Eco Score: 0</h1>
+                        <p style="color: white;" id="rewardsCoinsSub">Rank: #4 in your city | 0 Eco Coins</p>
                     </div>
                     <div class="welcome-img d-none-sm" style="color: rgba(255,255,255,0.8); font-size: 4rem;">
                         <i class="fa-solid fa-trophy"></i>
@@ -98,6 +98,20 @@
     </div>
 
     <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const me = await EcoAPI.fetchMe();
+                if (me) {
+                    document.getElementById('rewardsScoreHeading').textContent = `Your Eco Score: ${me.ecoScore || 0}`;
+                    document.getElementById('rewardsCoinsSub').textContent = `Rank: #4 in your city | ${me.ecoCoins || 0} Eco Coins`;
+                }
+            } catch (_e) {
+                // ignore
+            }
+        });
+    </script>
 </body>
 </html>

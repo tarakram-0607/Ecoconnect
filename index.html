@@ -61,6 +61,7 @@
     </div>
 
     <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/main.js"></script>
     <script>
         function toggleSignup() {
@@ -75,23 +76,27 @@
             }
         }
 
-        function handleLogin(e) {
+        async function handleLogin(e) {
             e.preventDefault();
-            const phone = document.getElementById('phone').value;
-            // Demo login
-            const user = { phone: phone, name: 'Eco Warrior' };
-            localStorage.setItem('ecoUser', JSON.stringify(user));
-            window.location.href = 'dashboard.html';
+            const phone = document.getElementById('phone').value.trim();
+            try {
+                await EcoAPI.loginCitizen(phone, 'Eco Warrior');
+                window.location.href = 'dashboard.html';
+            } catch (err) {
+                alert(err.message || 'Login failed');
+            }
         }
 
-        function handleSignup(e) {
+        async function handleSignup(e) {
             e.preventDefault();
-            const name = document.getElementById('regName').value;
-            const phone = document.getElementById('regPhone').value;
-            // Demo signup
-            const user = { phone: phone, name: name };
-            localStorage.setItem('ecoUser', JSON.stringify(user));
-            window.location.href = 'dashboard.html';
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            try {
+                await EcoAPI.loginCitizen(phone, name);
+                window.location.href = 'dashboard.html';
+            } catch (err) {
+                alert(err.message || 'Signup failed');
+            }
         }
     </script>
 </body>

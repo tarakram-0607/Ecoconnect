@@ -45,15 +45,22 @@
     </div>
 
     <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/admin.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const reports = JSON.parse(localStorage.getItem('ecoReports') || '[]');
+        async function loadAdminDashboard() {
             const dustbins = JSON.parse(localStorage.getItem('ecoDustbins') || '[]');
-            
-            const pendingReports = reports.filter(r => r.status === 'Pending').length;
-            const fullDustbins = dustbins.filter(d => d.fillLevel >= 80).length;
-            
+            let complaints = [];
+            let counts = { pending: 0, inProgress: 0, verified: 0, total: 0 };
+
+            try {
+                const res = await EcoAPI.fetchComplaints();
+                complaints = res.complaints || [];
+                counts = res.counts || counts;
+            } catch (_err) {
+                // ignore transient API error
+            }
+
             // Render Stats
             document.getElementById('adminStats').innerHTML = `
                 <div class="card stat-card">
@@ -73,7 +80,7 @@
                 <div class="card stat-card">
                     <div class="stat-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
                     <div class="stat-info">
-                        <h3>${pendingReports}</h3>
+                        <h3>${counts.pending}</h3>
                         <p>Pending Reports</p>
                     </div>
                 </div>
@@ -85,29 +92,30 @@
                     </div>
                 </div>
             `;
-            
+
             // Render Recent Reports
             const rList = document.getElementById('recentReportsList');
-            if(reports.length === 0) {
+            if (complaints.length === 0) {
                 rList.innerHTML = '<p class="text-secondary">No reports yet.</p>';
             } else {
-                reports.slice(-4).reverse().forEach(r => {
-                    let badge = '<span class="badge badge-yellow">Pending</span>';
-                    if(r.status === 'Resolved') badge = '<span class="badge badge-green">Resolved</span>';
-                    rList.innerHTML += `
-                        <div style="border-bottom: 1px solid var(--border-color); padding: 10px 0; display:flex; justify-content:space-between; align-items:center;">
+                rList.innerHTML = complaints.slice(0, 4).map((c) => {
+                    const meta = EcoAPI.getStatusMeta(c.status);
+                    const dateStr = new Date(c.createdAt).toLocaleDateString();
+                    return `
+                        <div style="border-bottom: 1px solid var(--border-color); padding: 10px 0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
                             <div>
-                                <strong>${r.location}</strong><br>
-                                <small class="text-secondary">${r.date}</small>
+                                <strong>${EcoAPI.escapeHtml(c.complaintCode)} · ${EcoAPI.escapeHtml(c.locationName)}</strong><br>
+                                <small class="text-secondary">PIN ${EcoAPI.escapeHtml(c.pinCode)} · ${EcoAPI.escapeHtml(c.category)} · ${EcoAPI.escapeHtml(dateStr)}</small>
                             </div>
-                            ${badge}
+                            <span class="badge ${meta.badgeClass}">${EcoAPI.escapeHtml(meta.shortLabel)}</span>
                         </div>
                     `;
-                });
+                }).join('');
             }
 
             // Render Dustbin Stats
             const dList = document.getElementById('dustbinStatsList');
+            dList.innerHTML = '';
             dustbins.slice(0, 4).forEach(d => {
                 let color = 'green';
                 if(d.fillLevel >= 80 && d.fillLevel < 95) color = 'orange';
@@ -127,6 +135,11 @@
                     </div>
                 `;
             });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAdminDashboard();
+            EcoAPI.subscribeToComplaintUpdates(() => loadAdminDashboard(), 10000);
         });
     </script>
 </body>

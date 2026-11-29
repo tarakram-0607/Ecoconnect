@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoConnect | Nearby Dustbins</title>
+    <title>EcoConnect | Community Cleanliness & Bin Map</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="css/style.css">
@@ -26,20 +26,88 @@
             padding: 15px;
             border-radius: var(--radius-md);
             box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
             z-index: 1000;
+            max-width: 240px;
         }
         .legend-item {
             display: flex;
             align-items: center;
             margin-bottom: 8px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: var(--text-primary);
         }
+        .legend-item:last-child {
+            margin-bottom: 0;
+        }
         .legend-color {
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             margin-right: 10px;
+            flex-shrink: 0;
+        }
+        .filter-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+        .status-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.88rem;
+        }
+        .live-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #38A169;
+            margin-right: 6px;
+            animation: pulseDot 1.6s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.25); }
+        }
+        .complaint-pin-wrapper {
+            background: transparent;
+            border: none;
+        }
+        .complaint-pin {
+            width: 28px;
+            height: 28px;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .complaint-pin i {
+            transform: rotate(45deg);
+            color: #ffffff;
+            font-size: 11px;
+        }
+        .complaint-popup {
+            min-width: 220px;
+            max-width: 260px;
+        }
+        .complaint-popup img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin: 8px 0;
+            border: 1px solid #e2e8f0;
         }
     </style>
 </head>
@@ -54,12 +122,80 @@
             <header class="topbar" id="topbar"></header>
 
             <main class="page-content fade-in">
-                <h1 class="page-title">Nearby Dustbins & Recycling Centers</h1>
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px;">
+                    <h1 class="page-title" style="margin-bottom: 0;">Community Cleanliness & Nearby Dustbins Map</h1>
+                    <a href="report.html" class="btn btn-primary"><i class="fa-solid fa-camera"></i> Report Waste / Bin Issue</a>
+                </div>
+
+                <!-- Filters Card -->
+                <div class="card mb-4">
+                    <div class="filter-bar">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="filterPinCode">Filter by PIN Code</label>
+                            <input type="text" id="filterPinCode" class="form-control" list="pinCodeSuggestions" placeholder="e.g. 110001" maxlength="6" inputmode="numeric">
+                            <datalist id="pinCodeSuggestions"></datalist>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="filterCategory">Complaint Category</label>
+                            <select id="filterCategory" class="form-control">
+                                <option value="All">All Categories</option>
+                                <option value="Overflowing Dustbin">Overflowing Dustbin</option>
+                                <option value="Plastic Waste Accumulation">Plastic Waste Accumulation</option>
+                                <option value="Damaged Dustbin">Damaged Dustbin</option>
+                                <option value="Illegal Dumping">Illegal Dumping</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="filterStatus">Cleaning Status</label>
+                            <select id="filterStatus" class="form-control">
+                                <option value="All">All Statuses</option>
+                                <option value="Pending">Pending Cleaning (Red)</option>
+                                <option value="In Progress">Cleaning In Progress (Blue)</option>
+                                <option value="Awaiting Verification">Cleaned - Awaiting Verification (Blue)</option>
+                                <option value="Verified">Completed & Citizen Verified (Green)</option>
+                            </select>
+                        </div>
+
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-primary" onclick="applyMapFilters(true)">
+                                <i class="fa-solid fa-filter"></i> Apply
+                            </button>
+                            <button type="button" class="btn btn-outline" onclick="resetMapFilters()">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="status-strip">
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                            <span class="badge badge-red" id="countPending">0 Pending</span>
+                            <span class="badge badge-blue" id="countInProgress">0 In Progress</span>
+                            <span class="badge badge-green" id="countVerified">0 Verified</span>
+                            <span class="text-secondary" id="visibleMarkersLabel">Showing 0 complaints</span>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+                            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.85rem;">
+                                <input type="checkbox" id="toggleDustbins" checked> Show Dustbins & Recycling Centers
+                            </label>
+                            <span class="text-secondary" id="liveSyncStatus" style="font-size: 0.82rem;">
+                                <span class="live-dot"></span>Live Sync Active
+                            </span>
+                        </div>
+                    </div>
+                </div>
                 
                 <div class="card map-container">
                     <div id="map"></div>
                     <div class="map-legend">
-                        <h4 style="margin-bottom: 10px;">Legend</h4>
+                        <h4 style="margin-bottom: 10px;">Complaint Markers</h4>
+                        <div class="legend-item"><div class="legend-color" style="background: #E53E3E;"></div> Pending Cleaning</div>
+                        <div class="legend-item"><div class="legend-color" style="background: #3182CE;"></div> Cleaning In Progress</div>
+                        <div class="legend-item"><div class="legend-color" style="background: #38A169;"></div> Completed & Verified</div>
+                        <hr style="border: none; border-top: 1px solid var(--border-color); margin: 10px 0;">
+                        <h4 style="margin-bottom: 8px; font-size: 0.9rem;">Existing Bins & Hubs</h4>
                         <div class="legend-item"><div class="legend-color" style="background: green;"></div> Normal Bin</div>
                         <div class="legend-item"><div class="legend-color" style="background: orange;"></div> Full Bin</div>
                         <div class="legend-item"><div class="legend-color" style="background: red;"></div> Overflowing Bin</div>
@@ -72,6 +208,7 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/main.js"></script>
     <script src="js/map.js"></script>
 </body>

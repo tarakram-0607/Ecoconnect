@@ -170,10 +170,12 @@
 .badge-green { background-color: rgba(72, 187, 120, 0.2); color: var(--primary-dark); }
 .badge-blue { background-color: rgba(99, 179, 237, 0.2); color: #2B6CB0; }
 .badge-yellow { background-color: rgba(246, 224, 94, 0.2); color: #975A16; }
+.badge-red { background-color: rgba(229, 62, 62, 0.16); color: #C53030; }
 
 [data-theme="dark"] .badge-green { color: #68D391; }
 [data-theme="dark"] .badge-blue { color: #90CDF4; }
 [data-theme="dark"] .badge-yellow { color: #F6E05E; }
+[data-theme="dark"] .badge-red { color: #FC8181; }
 
 /* Image Cards (e.g., learn section, companies) */
 .img-card {

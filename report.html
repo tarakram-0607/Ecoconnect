@@ -5,8 +5,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EcoConnect | Report Issue</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components.css">
+    <style>
+        .picker-map {
+            height: 250px;
+            width: 100%;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-top: 8px;
+            z-index: 1;
+        }
+        .coord-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .photo-preview {
+            margin-top: 10px;
+            max-width: 100%;
+            max-height: 160px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            display: none;
+            object-fit: cover;
+        }
+        .report-item {
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 0;
+        }
+        .report-item:last-child {
+            border-bottom: none;
+        }
+        .report-thumb {
+            width: 68px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+        .alert-banner {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            font-size: 0.92rem;
+            display: none;
+        }
+        .alert-banner.success {
+            background: rgba(72, 187, 120, 0.15);
+            border: 1px solid var(--primary-color);
+            color: var(--primary-dark);
+        }
+        .alert-banner.error {
+            background: rgba(229, 62, 62, 0.12);
+            border: 1px solid #E53E3E;
+            color: #C53030;
+        }
+        [data-theme="dark"] .alert-banner.success { color: #9AE6B4; }
+        [data-theme="dark"] .alert-banner.error { color: #FEB2B2; }
+    </style>
 </head>
 <body>
 
@@ -17,39 +81,103 @@
             <header class="topbar" id="topbar"></header>
 
             <main class="page-content fade-in">
-                <h1 class="page-title">Report Overflowing Dustbin</h1>
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px;">
+                    <h1 class="page-title" style="margin-bottom: 0;">Report Overflowing Dustbin / Plastic Waste</h1>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <span id="userEcoCoinsBadge" class="badge badge-yellow" style="font-size: 0.95rem; padding: 8px 14px;">
+                            <i class="fa-solid fa-coins"></i> 0 Eco Coins
+                        </span>
+                        <a href="map.html" class="btn btn-outline"><i class="fa-solid fa-map-location-dot"></i> View Live Cleanliness Map</a>
+                    </div>
+                </div>
                 
                 <div class="grid-2">
                     <div class="card">
                         <div class="card-header">
-                            <h2 class="card-title">Submit a Report</h2>
+                            <h2 class="card-title">Submit a Complaint</h2>
                         </div>
+                        <div id="formBanner" class="alert-banner"></div>
                         <form id="reportForm" onsubmit="submitReport(event)">
                             <div class="form-group">
-                                <label>Location</label>
+                                <label for="reportCategory">Complaint Category</label>
+                                <select id="reportCategory" class="form-control" required>
+                                    <option value="Overflowing Dustbin">Overflowing Dustbin</option>
+                                    <option value="Plastic Waste Accumulation">Plastic Waste Accumulation</option>
+                                    <option value="Damaged Dustbin">Damaged Dustbin</option>
+                                    <option value="Illegal Dumping">Illegal Dumping</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reportPinCode">6-Digit Area PIN Code</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input
+                                        type="text"
+                                        id="reportPinCode"
+                                        class="form-control"
+                                        placeholder="e.g. 110001"
+                                        maxlength="6"
+                                        inputmode="numeric"
+                                        pattern="\d{6}"
+                                        required
+                                    >
+                                    <button type="button" class="btn btn-outline" id="locatePinBtn" onclick="centerPickerOnPin()" title="Center map on PIN code">
+                                        <i class="fa-solid fa-crosshairs"></i> Locate PIN
+                                    </button>
+                                </div>
+                                <small id="pinHint" class="text-secondary" style="display:block; margin-top:4px;">Enter a valid 6-digit PIN code. The map below will center near your area.</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reportLoc">Location / Landmark</label>
                                 <div class="search-bar" style="width: 100%;">
                                     <i class="fa-solid fa-location-dot"></i>
-                                    <input type="text" id="reportLoc" placeholder="Enter address or landmark" required>
+                                    <input type="text" id="reportLoc" placeholder="Enter street address or landmark" required>
                                 </div>
                             </div>
+
                             <div class="form-group">
-                                <label>Photo Proof</label>
-                                <input type="file" class="form-control" accept="image/*" required>
+                                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+                                    <label style="margin-bottom: 0;">Pin Exact Location (GPS or Click on Map)</label>
+                                    <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="detectGpsLocation()">
+                                        <i class="fa-solid fa-location-crosshairs"></i> Detect GPS
+                                    </button>
+                                </div>
+                                <div id="pickerMap" class="picker-map"></div>
+                                <div class="coord-bar">
+                                    <span id="coordStatus"><i class="fa-solid fa-hand-pointer"></i> Click on the map or use GPS to set coordinates.</span>
+                                    <span id="coordDisplay" style="font-weight: 600;">Not set</span>
+                                </div>
+                                <input type="hidden" id="reportLat">
+                                <input type="hidden" id="reportLng">
+                                <input type="hidden" id="reportLocSource" value="manual_map">
                             </div>
+
                             <div class="form-group">
-                                <label>Description</label>
-                                <textarea class="form-control" id="reportDesc" rows="4" placeholder="Describe the issue..."></textarea>
+                                <label for="reportPhoto">Photo Proof</label>
+                                <input type="file" id="reportPhoto" class="form-control" accept="image/*" required onchange="previewPhoto(event)">
+                                <img id="photoPreview" class="photo-preview" alt="Selected complaint photo preview">
                             </div>
-                            <button type="submit" class="btn btn-primary btn-block">Submit Report</button>
+
+                            <div class="form-group">
+                                <label for="reportDesc">Description</label>
+                                <textarea class="form-control" id="reportDesc" rows="3" placeholder="Describe the issue..."></textarea>
+                            </div>
+
+                            <button type="submit" id="submitBtn" class="btn btn-primary btn-block">Submit Report</button>
                         </form>
                     </div>
 
                     <div class="card">
                         <div class="card-header">
                             <h2 class="card-title">Your Recent Reports</h2>
+                            <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="loadReports()">
+                                <i class="fa-solid fa-rotate"></i> Refresh
+                            </button>
                         </div>
                         <div id="reportsList">
-                            <!-- Populated via JS -->
+                            <p class="text-secondary text-center">Loading your reports...</p>
                         </div>
                     </div>
                 </div>
@@ -57,58 +185,303 @@
         </div>
     </div>
 
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/main.js"></script>
     <script>
-        function loadReports() {
+        let pickerMap = null;
+        let pickerMarker = null;
+
+        function showBanner(type, htmlMessage) {
+            const banner = document.getElementById('formBanner');
+            banner.className = `alert-banner ${type}`;
+            banner.innerHTML = htmlMessage;
+            banner.style.display = 'block';
+        }
+
+        function hideBanner() {
+            const banner = document.getElementById('formBanner');
+            banner.style.display = 'none';
+        }
+
+        function initPickerMap() {
+            pickerMap = L.map('pickerMap').setView([28.6139, 77.2090], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap'
+            }).addTo(pickerMap);
+
+            pickerMap.on('click', (e) => {
+                setSelectedCoordinates(e.latlng.lat, e.latlng.lng, 'manual_map', 'Pinned manually on map');
+            });
+        }
+
+        function setSelectedCoordinates(lat, lng, source, statusText) {
+            const fixedLat = Number(lat).toFixed(6);
+            const fixedLng = Number(lng).toFixed(6);
+            document.getElementById('reportLat').value = fixedLat;
+            document.getElementById('reportLng').value = fixedLng;
+            document.getElementById('reportLocSource').value = source;
+            document.getElementById('coordDisplay').textContent = `${fixedLat}, ${fixedLng}`;
+            document.getElementById('coordStatus').innerHTML = `<i class="fa-solid fa-circle-check text-primary"></i> ${EcoAPI.escapeHtml(statusText)}`;
+
+            if (pickerMarker) {
+                pickerMarker.setLatLng([lat, lng]);
+            } else {
+                pickerMarker = L.marker([lat, lng], { draggable: true }).addTo(pickerMap);
+                pickerMarker.on('dragend', () => {
+                    const pos = pickerMarker.getLatLng();
+                    setSelectedCoordinates(pos.lat, pos.lng, 'manual_map', 'Adjusted marker on map');
+                });
+            }
+            pickerMap.setView([lat, lng], Math.max(pickerMap.getZoom(), 15));
+        }
+
+        async function centerPickerOnPin(silent = false) {
+            const pinInput = document.getElementById('reportPinCode');
+            const pin = pinInput.value.trim();
+            const pinHint = document.getElementById('pinHint');
+
+            if (!EcoAPI.isValidPinCode(pin)) {
+                pinHint.textContent = 'PIN code must be exactly 6 numeric digits.';
+                pinHint.style.color = '#E53E3E';
+                if (!silent) showBanner('error', 'Please enter a valid 6-digit PIN code before locating on the map.');
+                return;
+            }
+
+            pinHint.textContent = `Looking up area for PIN ${pin}...`;
+            pinHint.style.color = 'var(--text-secondary)';
+            try {
+                const geo = await EcoAPI.geocodePinCode(pin);
+                pickerMap.setView([geo.lat, geo.lng], 14);
+                pinHint.textContent = `Map centered near ${geo.label}. Click exact spot on map or use GPS.`;
+                pinHint.style.color = 'var(--primary-color)';
+
+                // If coordinates haven't been set yet, drop an initial adjustable pin only if user clicks Locate PIN explicitly
+                if (!silent && !document.getElementById('reportLat').value) {
+                    setSelectedCoordinates(geo.lat, geo.lng, 'pincode_lookup', `Centered on PIN ${pin} (drag or click to refine)`);
+                }
+            } catch (err) {
+                pinHint.textContent = 'Could not auto-locate PIN; please click directly on the map.';
+            }
+        }
+
+        function detectGpsLocation() {
+            hideBanner();
+            if (!navigator.geolocation) {
+                document.getElementById('coordStatus').innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#DD6B20;"></i> GPS not supported by browser — click on the map to pin location.';
+                return;
+            }
+            document.getElementById('coordStatus').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Detecting GPS location...';
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    setSelectedCoordinates(pos.coords.latitude, pos.coords.longitude, 'gps', 'GPS coordinates captured');
+                },
+                () => {
+                    document.getElementById('coordStatus').innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#DD6B20;"></i> GPS unavailable or denied — please click on the map to select location manually.';
+                },
+                { enableHighAccuracy: true, timeout: 7000 }
+            );
+        }
+
+        function previewPhoto(event) {
+            const file = event.target.files && event.target.files[0];
+            const preview = document.getElementById('photoPreview');
+            if (!file) {
+                preview.style.display = 'none';
+                preview.src = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function loadReports() {
             const list = document.getElementById('reportsList');
-            const reportsStr = localStorage.getItem('ecoReports');
-            
-            if(reportsStr) {
-                const reports = JSON.parse(reportsStr);
-                if(reports.length === 0) {
-                    list.innerHTML = '<p class="text-secondary text-center">No reports submitted yet.</p>';
-                } else {
-                    list.innerHTML = '';
-                    reports.reverse().forEach(r => {
-                        let badge = '<span class="badge badge-yellow">Pending</span>';
-                        if(r.status === 'Resolved') badge = '<span class="badge badge-green">Resolved</span>';
-                        
-                        list.innerHTML += `
-                            <div style="border-bottom: 1px solid var(--border-color); padding: 15px 0;">
-                                <div style="display:flex; justify-content: space-between; margin-bottom: 5px;">
-                                    <h4 style="color: var(--text-primary);"><i class="fa-solid fa-location-dot text-primary"></i> ${r.location}</h4>
-                                    ${badge}
+            const user = EcoAPI.getCitizenUser();
+            if (!user || !user.phone) {
+                list.innerHTML = '<p class="text-secondary text-center">Please sign in to view your reports.</p>';
+                return;
+            }
+
+            try {
+                const { complaints } = await EcoAPI.fetchComplaints({ citizenPhone: user.phone });
+                if (!complaints || complaints.length === 0) {
+                    list.innerHTML = '<p class="text-secondary text-center">No complaints submitted yet.</p>';
+                    return;
+                }
+
+                list.innerHTML = complaints.map((c) => {
+                    const meta = EcoAPI.getStatusMeta(c.status);
+                    const dateStr = new Date(c.createdAt).toLocaleString();
+                    const canVerify = c.status === 'In Progress' || c.status === 'Awaiting Verification';
+                    const verifyBtn = canVerify
+                        ? `<button type="button" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.82rem; margin-top: 8px;" onclick="verifyResolution('${c.id}')">
+                               <i class="fa-solid fa-check-double"></i> Verify Cleaning Completed
+                           </button>`
+                        : '';
+                    const authorityNote = c.authorityNotes
+                        ? `<p class="text-secondary" style="font-size: 0.85rem; margin-top: 4px;"><strong>Authority Note:</strong> ${EcoAPI.escapeHtml(c.authorityNotes)}</p>`
+                        : '';
+
+                    return `
+                        <div class="report-item">
+                            <div style="display: flex; gap: 12px; align-items: flex-start;">
+                                <img src="${EcoAPI.escapeHtml(c.photoUrl)}" alt="Complaint proof" class="report-thumb">
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px;">
+                                        <strong style="color: var(--text-primary);">${EcoAPI.escapeHtml(c.complaintCode)} · ${EcoAPI.escapeHtml(c.category)}</strong>
+                                        <span class="badge ${meta.badgeClass}">${EcoAPI.escapeHtml(meta.label)}</span>
+                                    </div>
+                                    <p style="font-size: 0.9rem; margin-bottom: 2px;">
+                                        <i class="fa-solid fa-location-dot text-primary"></i> ${EcoAPI.escapeHtml(c.locationName)}
+                                        <span class="badge badge-blue" style="margin-left: 6px;">PIN: ${EcoAPI.escapeHtml(c.pinCode)}</span>
+                                    </p>
+                                    <p class="text-secondary" style="font-size: 0.82rem;">
+                                        Coords: ${c.coordinates.lat.toFixed(5)}, ${c.coordinates.lng.toFixed(5)} · ${EcoAPI.escapeHtml(dateStr)}
+                                    </p>
+                                    ${authorityNote}
+                                    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px;">
+                                        ${verifyBtn}
+                                        <a href="map.html?pinCode=${encodeURIComponent(c.pinCode)}&complaint=${encodeURIComponent(c.complaintCode)}" class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem; margin-top: 8px;">
+                                            <i class="fa-solid fa-map"></i> Show on Map
+                                        </a>
+                                    </div>
                                 </div>
-                                <p class="text-secondary" style="font-size: 0.9rem;">${r.date}</p>
                             </div>
-                        `;
-                    });
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                list.innerHTML = `<p class="text-secondary text-center">${EcoAPI.escapeHtml(err.message)}</p>`;
+            }
+        }
+
+        async function refreshCoinBalance() {
+            const badge = document.getElementById('userEcoCoinsBadge');
+            if (!badge) return;
+            try {
+                const me = await EcoAPI.fetchMe();
+                if (me) {
+                    badge.innerHTML = `<i class="fa-solid fa-coins"></i> ${me.ecoCoins || 0} Eco Coins`;
+                }
+            } catch (_e) {
+                const user = EcoAPI.getCitizenUser();
+                if (user && typeof user.ecoCoins === 'number') {
+                    badge.innerHTML = `<i class="fa-solid fa-coins"></i> ${user.ecoCoins} Eco Coins`;
                 }
             }
         }
 
-        function submitReport(e) {
-            e.preventDefault();
-            const loc = document.getElementById('reportLoc').value;
-            
-            const newReport = {
-                id: Date.now(),
-                location: loc,
-                date: new Date().toLocaleDateString(),
-                status: 'Pending'
-            };
-            
-            const reports = JSON.parse(localStorage.getItem('ecoReports') || '[]');
-            reports.push(newReport);
-            localStorage.setItem('ecoReports', JSON.stringify(reports));
-            
-            alert('Report submitted successfully! Thank you for keeping the community clean.');
-            document.getElementById('reportForm').reset();
-            loadReports();
+        async function verifyResolution(id) {
+            try {
+                const res = await EcoAPI.verifyComplaint(id, 'Verified as cleaned by citizen.');
+                const bonus = res.bonusCoins || 25;
+                showBanner('success', `<i class="fa-solid fa-circle-check"></i> Cleaning verified! Marker is now <strong>Green</strong> and you earned <strong>+${bonus} bonus Eco Coins</strong>!`);
+                await Promise.all([loadReports(), refreshCoinBalance()]);
+            } catch (err) {
+                showBanner('error', EcoAPI.escapeHtml(err.message || 'Verification failed.'));
+            }
         }
 
-        document.addEventListener('DOMContentLoaded', loadReports);
+        async function submitReport(e) {
+            e.preventDefault();
+            hideBanner();
+
+            const pinCode = document.getElementById('reportPinCode').value.trim();
+            const category = document.getElementById('reportCategory').value;
+            const locationName = document.getElementById('reportLoc').value.trim();
+            const description = document.getElementById('reportDesc').value.trim();
+            const lat = document.getElementById('reportLat').value;
+            const lng = document.getElementById('reportLng').value;
+            const locationSource = document.getElementById('reportLocSource').value || 'manual_map';
+            const photoFile = document.getElementById('reportPhoto').files[0];
+
+            if (!EcoAPI.isValidPinCode(pinCode)) {
+                showBanner('error', 'Please enter a valid 6-digit PIN code.');
+                document.getElementById('reportPinCode').focus();
+                return;
+            }
+
+            if (!lat || !lng) {
+                showBanner('error', 'Coordinates are missing. Click <strong>Detect GPS</strong> or click directly on the map to mark the complaint location.');
+                return;
+            }
+
+            if (!photoFile) {
+                showBanner('error', 'Please attach a photograph of the waste or dustbin issue.');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            try {
+                const formData = new FormData();
+                formData.append('pinCode', pinCode);
+                formData.append('category', category);
+                formData.append('locationName', locationName);
+                formData.append('description', description);
+                formData.append('lat', lat);
+                formData.append('lng', lng);
+                formData.append('locationSource', locationSource);
+                formData.append('photo', photoFile);
+
+                const result = await EcoAPI.submitComplaint(formData);
+                const code = result.complaint.complaintCode;
+                const earned = result.coinsAwarded || 25;
+                const totalCoins = result.ecoCoins ?? '';
+
+                showBanner(
+                    'success',
+                    `<i class="fa-solid fa-circle-check"></i> Complaint <strong>${EcoAPI.escapeHtml(code)}</strong> saved for PIN <strong>${EcoAPI.escapeHtml(pinCode)}</strong>!
+                    You earned <strong>+${earned} Eco Coins</strong>${totalCoins !== '' ? ` (Total: <strong>${totalCoins} Eco Coins</strong>)` : ''}.
+                    <a href="map.html?pinCode=${encodeURIComponent(pinCode)}" style="text-decoration:underline; margin-left:8px; font-weight:600;">View Red Marker on Map →</a>`
+                );
+
+                document.getElementById('reportForm').reset();
+                document.getElementById('reportLat').value = '';
+                document.getElementById('reportLng').value = '';
+                document.getElementById('coordDisplay').textContent = 'Not set';
+                document.getElementById('coordStatus').innerHTML = '<i class="fa-solid fa-hand-pointer"></i> Click on the map or use GPS to set coordinates.';
+                document.getElementById('photoPreview').style.display = 'none';
+                document.getElementById('photoPreview').src = '';
+                if (pickerMarker) {
+                    pickerMap.removeLayer(pickerMarker);
+                    pickerMarker = null;
+                }
+                await Promise.all([loadReports(), refreshCoinBalance()]);
+            } catch (err) {
+                showBanner('error', EcoAPI.escapeHtml(err.message || 'Failed to submit complaint.'));
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Report';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initPickerMap();
+            loadReports();
+            refreshCoinBalance();
+
+            const pinInput = document.getElementById('reportPinCode');
+            pinInput.addEventListener('input', () => {
+                pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 6);
+                if (EcoAPI.isValidPinCode(pinInput.value)) {
+                    centerPickerOnPin(true);
+                }
+            });
+
+            EcoAPI.subscribeToComplaintUpdates(() => {
+                loadReports();
+            }, 10000);
+        });
     </script>
 </body>
 </html>

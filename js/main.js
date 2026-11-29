@@ -76,7 +76,7 @@ function initLayout() {
     if (userStr && document.getElementById('topbarName')) {
         const user = JSON.parse(userStr);
         document.getElementById('topbarName').textContent = user.name || 'User';
-        document.getElementById('topbarAvatar').src = \`https://ui-avatars.com/api/?name=\${user.name || 'U'}&background=2F855A&color=fff\`;
+        document.getElementById('topbarAvatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'U')}&background=2F855A&color=fff`;
     }
     
     // Sidebar Toggle Logic
@@ -128,6 +128,7 @@ function updateThemeIcon(theme) {
 
 function logout() {
     localStorage.removeItem('ecoUser');
+    localStorage.removeItem('ecoToken');
     window.location.href = 'index.html';
 }
 
@@ -135,4 +136,7 @@ function logout() {
 document.addEventListener('DOMContentLoaded', () => {
     checkAuth();
     initLayout();
+    if (window.EcoAPI && localStorage.getItem('ecoUser')) {
+        window.EcoAPI.ensureCitizenSession();
+    }
 });

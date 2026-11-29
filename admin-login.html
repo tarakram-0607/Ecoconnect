@@ -43,22 +43,23 @@
         </div>
     </div>
 
+    <script src="js/api.js"></script>
     <script>
-        function handleAdminLogin(e) {
+        async function handleAdminLogin(e) {
             e.preventDefault();
-            const user = document.getElementById('username').value;
+            const user = document.getElementById('username').value.trim();
             const pass = document.getElementById('password').value;
-            
-            if(user === 'admin' && pass === 'admin123') {
-                localStorage.setItem('ecoAdmin', 'true');
+
+            try {
+                await EcoAPI.loginAdmin(user, pass);
                 window.location.href = 'admin-dashboard.html';
-            } else {
-                alert('Invalid credentials. Use admin / admin123');
+            } catch (err) {
+                alert(err.message || 'Invalid credentials. Use admin / admin123');
             }
         }
         
-        // Auto redirect if already logged in as admin
-        if(localStorage.getItem('ecoAdmin') === 'true') {
+        // Auto redirect if already logged in as admin with a valid token
+        if(localStorage.getItem('ecoAdmin') === 'true' && localStorage.getItem('ecoAdminToken')) {
             window.location.href = 'admin-dashboard.html';
         }
     </script>
